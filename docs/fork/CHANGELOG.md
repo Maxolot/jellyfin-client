@@ -1,5 +1,19 @@
 # Fork changelog
 
+## Unreleased
+
+From a first outside tester's feedback.
+
+- The browser tab shows the Jellyfin server's name.
+- « × » beside « Retour » on titles and people returns in one click to the page the visit started from.
+- Appearance → Animations: follow the device, always on, or reduced. Firefox and others follow the system's
+  accessibility setting, which could switch animations off without the person knowing why.
+- Player: readable technical information, with the picture size, HDR, codec and playback method first.
+- Administration: live progress of the full library scan and of clip preparation; links to Jellyfin's own
+  administration open in a new tab.
+- Titles not downloaded yet get a trailer button, from Seerr's videos.
+- Released builds keep only warnings and errors in the browser console.
+
 ## client-v1.1.0
 
 Folders, a personal timeline and live request tracking. Works without new plugins; the folder, timeline and
