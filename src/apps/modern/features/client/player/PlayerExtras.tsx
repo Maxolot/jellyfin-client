@@ -11,6 +11,7 @@ import { useApi } from 'hooks/useApi';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { SECOND } from './model';
 import { LABELS } from '../labels';
+import { playMethodLabel, transcodeReasons } from '../admin/model';
 
 export function SubtitleOffset({ run }: Readonly<{ run: (action: () => unknown) => void }>) {
     const [offset, setOffset] = useState(() => -(playbackManager.getPlayerSubtitleOffset() || 0));
@@ -78,23 +79,6 @@ export function resolutionLabel(width?: number | null, height?: number | null) {
 function dynamicRange(range?: string | null, type?: string | null) {
     if (type && type !== 'SDR' && type !== 'Unknown') return type;
     return range === 'HDR' ? 'HDR' : '';
-}
-
-const TRANSCODE_REASONS: Record<string, string> = {
-    ContainerNotSupported: 'conteneur non pris en charge', VideoCodecNotSupported: 'codec vidéo non pris en charge',
-    AudioCodecNotSupported: 'codec audio non pris en charge', SubtitleCodecNotSupported: 'sous-titres à incruster',
-    ContainerBitrateExceedsLimit: 'débit au-dessus de la limite', VideoBitrateNotSupported: 'débit vidéo trop élevé',
-    AudioBitrateNotSupported: 'débit audio trop élevé', AudioChannelsNotSupported: 'canaux audio non pris en charge',
-    VideoResolutionNotSupported: 'résolution non prise en charge', VideoRangeTypeNotSupported: 'HDR non pris en charge',
-    VideoLevelNotSupported: 'niveau vidéo non pris en charge', VideoProfileNotSupported: 'profil vidéo non pris en charge',
-    DirectPlayError: 'lecture directe impossible'
-};
-
-function methodLabel(method?: string | null) {
-    if (method === 'DirectPlay') return 'Lecture directe';
-    if (method === 'DirectStream') return 'Flux direct';
-    if (method === 'Transcode') return 'Transcodage';
-    return 'Mode inconnu';
 }
 
 export function PlayerTechnical({ itemId, state }: Readonly<{ itemId: string; state?: PlayerState }>) {
@@ -170,7 +154,7 @@ export function PlayerTechnical({ itemId, state }: Readonly<{ itemId: string; st
         ...(transcode ? [['Transcodage', [
             ['Vers', [transcode.VideoCodec, transcode.AudioCodec].filter(Boolean).join(' · ').toUpperCase() || 'Non disponible'],
             ['Accélération', transcode.HardwareAccelerationType && transcode.HardwareAccelerationType !== 'none' ? transcode.HardwareAccelerationType.toUpperCase() : 'Aucune (processeur)'],
-            ['Raisons', transcode.TranscodeReasons?.map(reason => TRANSCODE_REASONS[reason] || reason).join(', ') || 'Aucune signalée'],
+            ['Raisons', transcodeReasons(transcode).join(', ') || 'Aucune signalée'],
             ['Avancement', transcode.CompletionPercentage == null ? 'Non disponible' : `${transcode.CompletionPercentage.toFixed(1)} %`]
         ]] as [string, [string, string][]]] : [])
     ];
@@ -179,7 +163,7 @@ export function PlayerTechnical({ itemId, state }: Readonly<{ itemId: string; st
     return <div className='client-player-technical'>
         <p className='client-player-quality'>
             {quality.map(entry => <span key={entry}>{entry}</span>)}
-            <strong data-method={method || 'unknown'}>{methodLabel(method)}</strong>
+            <strong data-method={method || 'unknown'}>{playMethodLabel(method)}</strong>
         </p>
         {groups.map(([title, rows]) => <section key={title}>
             <h3>{title}</h3>
