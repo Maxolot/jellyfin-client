@@ -300,6 +300,29 @@
         }
     }
 
+    // Préparation des extraits vidéo
+    .client-previews-progress {
+        display: grid;
+        gap: var(--client-space-8);
+        margin-top: var(--client-space-12);
+
+        small { color: var(--client-ink-subtle); }
+    }
+
+    .client-previews-progress-bar {
+        overflow: hidden;
+        height: 6px;
+        border-radius: var(--client-radius-pill);
+        background: var(--client-track);
+
+        i {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--client-progress);
+        }
+    }
+
     // Chiffres clés
     .client-setting-facts {
         display: grid;

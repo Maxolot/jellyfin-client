@@ -104,6 +104,13 @@
         flex-wrap: wrap;
     }
 
+    .client-admin-scan {
+        display: grid;
+        gap: var(--client-space-8);
+
+        small { color: var(--client-ink-subtle); }
+    }
+
     .client-admin-progress {
         overflow: hidden;
         height: 6px;

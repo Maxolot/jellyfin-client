@@ -44,16 +44,24 @@ function PreviewsStatus() {
     const list = scenes.data || [];
     const ready = list.filter(scene => scene.State === 'ready').length;
     const failed = list.filter(scene => scene.State === 'failed' || scene.State === 'error').length;
+    const working = list.filter(scene => scene.State === 'queued' || scene.State === 'encoding').length;
+    const planned = ready + working;
+    const share = planned ? Math.round(ready * 100 / planned) : 0;
     let badge = <StatusBadge tone='busy'>Vérification…</StatusBadge>;
     if (capabilities.isError) badge = <StatusBadge tone='error'>Ne répond pas</StatusBadge>;
     else if (capabilities.data) badge = capabilities.data.Enabled ? <StatusBadge tone='ok'>Extraits servis</StatusBadge> : <StatusBadge tone='off'>En pause</StatusBadge>;
     return <SettingCard title='État' aside={badge}>
         <dl className='client-setting-facts'>
             <div><dt>Extraits prêts</dt><dd>{scenes.data ? ready : '—'}</dd></div>
+            <div><dt>En préparation</dt><dd>{scenes.data ? working : '—'}</dd></div>
             <div><dt>Scènes enregistrées</dt><dd>{scenes.data ? list.length : '—'}</dd></div>
             <div><dt>En échec</dt><dd>{scenes.data ? failed : '—'}</dd></div>
             <div><dt>Durée maximale</dt><dd>{capabilities.data?.MaxDurationSeconds ? `${capabilities.data.MaxDurationSeconds} s` : '—'}</dd></div>
         </dl>
+        {working > 0 && <div className='client-previews-progress' role='status'>
+            <div className='client-previews-progress-bar' role='progressbar' aria-label='Préparation des extraits' aria-valuemin={0} aria-valuemax={100} aria-valuenow={share}><i style={{ width: `${share}%` }} /></div>
+            <small>{ready} sur {planned} prêts · {working} en cours de préparation. La page se met à jour toute seule.</small>
+        </div>}
         <p className='client-setting-note'>Chaque utilisateur choisit ensuite dans <Link to='/client?view=settings&section=apparence'>Apparence</Link> s’il veut voir les extraits et entendre leur son.</p>
     </SettingCard>;
 }
