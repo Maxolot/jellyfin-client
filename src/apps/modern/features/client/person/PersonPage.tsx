@@ -7,6 +7,7 @@ import Artwork from '../Artwork';
 import { artworkUrl } from '../artwork';
 import ClientDialog from '../ClientDialog';
 import ClientIcon from '../ClientIcon';
+import DetailClose from '../DetailClose';
 import ClientSkeleton from '../ClientSkeleton';
 import DetailSynopsis from '../DetailSynopsis';
 import { canRequest, externalIdentity, imageUrl, type CatalogueItem } from '../seerr/model';
@@ -52,6 +53,7 @@ function PersonHero({ name, portrait, job, birth, place, death, bio, counts }: R
     return <header className='client-person-hero'>
         <Link className='client-shelf-back' to={previous?.returnTo || '/client?view=search'}
             state={{ ...(previous?.returnState as object), restoreFocus: true }}><ClientIcon name='back' />Retour</Link>
+        <DetailClose className='client-shelf-back client-person-close' />
         <div className='client-person-intro'>
             <span className='client-person-new-portrait'>
                 {portrait && <Artwork source={portrait} eager />}

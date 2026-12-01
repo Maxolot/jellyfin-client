@@ -226,14 +226,27 @@ body:has(.client-page:not(.hide)) .backgroundContainer {
     font-weight: 600;
 }
 
-.client-back {
+.client-back,
+.client-close {
     position: absolute;
     top: 18px;
-    left: var(--client-margin);
-    padding: 12px 18px;
     border: 1px solid #fff6;
     border-radius: var(--client-radius-pill);
     background: #19191980;
+}
+
+.client-back {
+    left: var(--client-margin);
+    padding: 12px 18px;
+}
+
+.client-close {
+    right: var(--client-margin);
+    display: grid;
+    width: var(--client-size-action);
+    height: var(--client-size-action);
+    place-items: center;
+    color: inherit;
 }
 
 .client-detail {
@@ -263,7 +276,8 @@ body:has(.client-page:not(.hide)) .backgroundContainer {
     pointer-events: none;
 }
 
-.client-layout-immersive .client-back {
+.client-layout-immersive .client-back,
+.client-layout-immersive .client-close {
     position: fixed;
     z-index: 30;
     top: 25px;
