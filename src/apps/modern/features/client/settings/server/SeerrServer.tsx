@@ -66,7 +66,7 @@ function MoonbaseMore() {
     if (!api) return null;
     return <SettingCard title='Autres réglages de Moonbase' description='Synchronisation des réglages, recommandations et listes IMDb sont propres à Moonbase et se règlent dans l’administration de Jellyfin.'>
         <div className='client-settings-actions'>
-            <a className='client-settings-button' href={serverAdminUrl('dashboard/plugins')}><SettingsIcon name='external' />Ouvrir les plugins du serveur</a>
+            <a className='client-settings-button' href={serverAdminUrl('dashboard/plugins')} target='_blank' rel='noopener noreferrer'><SettingsIcon name='external' />Ouvrir les plugins du serveur</a>
         </div>
     </SettingCard>;
 }

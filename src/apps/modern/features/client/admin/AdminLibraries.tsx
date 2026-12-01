@@ -49,7 +49,7 @@ export default function AdminLibraries() {
             <div className='client-settings-actions'>
                 <ConfirmButton danger={false} label='Analyser toutes les bibliothèques' confirm='Confirmer l’analyse complète' busy={scan.isPending} onConfirm={() => scan.mutate(undefined)} />
                 {scan.isSuccess && <p className='client-save-note' role='status'>Analyse lancée.</p>}
-                <a className='client-settings-button' href={serverAdminUrl('dashboard/libraries')}>Ajouter ou modifier des dossiers</a>
+                <a className='client-settings-button' href={serverAdminUrl('dashboard/libraries')} target='_blank' rel='noopener noreferrer'>Ajouter ou modifier des dossiers</a>
             </div>
         </SettingCard>
         {folders.isError && <p className='client-setting-note is-error' role='alert'>Les bibliothèques n’ont pas pu être lues.</p>}

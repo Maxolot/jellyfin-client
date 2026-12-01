@@ -84,7 +84,7 @@ function Editor({ user, users }: Readonly<{ user: UserDto; users: UserDto[] }>) 
             <SaveNote state={save} error='Les droits n’ont pas été enregistrés. Réessayez.' />
         </div>
         <Password user={user} />
-        <p className='client-setting-note'>Administrateurs, contrôle parental, horaires et appareils : <a href={serverAdminUrl(`dashboard/users/${user.Id}/profile`)}>réglages avancés de ce compte</a>.</p>
+        <p className='client-setting-note'>Administrateurs, contrôle parental, horaires et appareils : <a href={serverAdminUrl(`dashboard/users/${user.Id}/profile`)} target='_blank' rel='noopener noreferrer'>réglages avancés de ce compte</a>.</p>
     </div>;
 }
 

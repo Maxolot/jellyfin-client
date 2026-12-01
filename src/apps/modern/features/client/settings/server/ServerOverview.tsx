@@ -51,7 +51,7 @@ function InstalledPlugins() {
     };
     const label: Record<string, string> = { Active: 'Actif', Restart: 'Redémarrage requis', Disabled: 'Désactivé', Superceded: 'Remplacé', Deleted: 'Supprimé', Malfunctioned: 'En panne', NotSupported: 'Incompatible' };
     return <SettingCard title='Plugins installés' scope='server' description={`${plugins.data.length} plugin${plugins.data.length > 1 ? 's' : ''}. Installation, mise à jour et configuration détaillée dans les réglages avancés.`}
-        aside={<a className='client-settings-button' href={serverAdminUrl('dashboard/plugins')}>Gérer</a>}>
+        aside={<a className='client-settings-button' href={serverAdminUrl('dashboard/plugins')} target='_blank' rel='noopener noreferrer'>Gérer</a>}>
         <ul className='client-setting-list'>
             {[...plugins.data].sort((a, b) => (a.Name || '').localeCompare(b.Name || '', 'fr')).map(plugin => <li key={plugin.Id}>
                 <SettingsIcon name='plugin' /><span><strong>{plugin.Name}</strong><small>Version {plugin.Version}</small></span>
