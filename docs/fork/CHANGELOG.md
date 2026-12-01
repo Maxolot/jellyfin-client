@@ -1,6 +1,6 @@
 # Fork changelog
 
-## Unreleased
+## client-v1.1.1
 
 From a first outside tester's feedback.
 
