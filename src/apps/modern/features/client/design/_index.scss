@@ -34,8 +34,23 @@
     @media (max-height: map.get(tokens.$breakpoint, 'short')) { @content; }
 }
 
+// Réglage Apparence → Animations : l'appareil décide, sauf choix « Toujours » (full) ou « Réduites » (reduced).
 @mixin reduced-motion {
-    @media (prefers-reduced-motion: reduce) { @content; }
+    @if & {
+        @media (prefers-reduced-motion: reduce) {
+            :root:not([data-client-motion='full']) & { @content; }
+        }
+
+        :root[data-client-motion='reduced'] & { @content; }
+    }
+
+    @else {
+        @media (prefers-reduced-motion: reduce) {
+            :root:not([data-client-motion='full']) { @content; }
+        }
+
+        :root[data-client-motion='reduced'] { @content; }
+    }
 }
 
 // Anneau de focus clavier ; `inset` pour une carte de média dont le bord est l'anneau.

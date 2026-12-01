@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from '../motionPreference';
+
 export type Avatar = { image?: string; letter: string; tone?: string };
 type FlightBox = { left: number; top: number; width: number; height: number };
 type Entrance = Avatar & { box: FlightBox };
@@ -8,7 +10,7 @@ const DEPARTURE_MS = 310;
 export const ARRIVAL_MS = 490;
 
 export function reducedMotion() {
-    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return prefersReducedMotion();
 }
 
 export function flightTransform(from: FlightBox, to: FlightBox) {

@@ -6,7 +6,6 @@ import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-
 import { getShowApi } from '@jellyfin/sdk/lib/utils/api/show-api';
 import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import { getUserDataApi } from '@jellyfin/sdk/lib/utils/api/user-data-api';
-import useClientMediaQuery from '../features/client/useClientMediaQuery';
 import { useQueryClient } from '@tanstack/react-query';
 import { APP_NAME } from 'constants/branding';
 import React, { type CSSProperties, lazy, memo, Suspense, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -110,6 +109,7 @@ import { useTonightOptions } from '../features/client/tonight/queries';
 import { canRequest, externalIdentity, imageUrl, isExternal, mediaLabel, mixCatalogue, type CatalogueItem } from '../features/client/seerr/model';
 import { ActionButton, ActionLink, Chip } from '../features/client/ui';
 import { LABELS } from '../features/client/labels';
+import { setMotionPreference, useReducedMotion } from '../features/client/motionPreference';
 
 const SettingsPage = lazy(() => import(/* webpackChunkName: "client-settings" */ '../features/client/settings/SettingsPage'));
 const ProfilePage = lazy(() => import(/* webpackChunkName: "client-profiles" */ '../features/client/profiles/ProfilePage'));
@@ -232,7 +232,7 @@ function useClientController() {
     const hasStaticPreviews = Object.keys(clientPreviews?.[user?.ServerId || ''] || {}).length > 0;
     const [params, setParams] = useSearchParams();
     const location = useLocation();
-    const reducedMotion = useClientMediaQuery('(prefers-reduced-motion: reduce)');
+    const reducedMotion = useReducedMotion();
     const restoreFocus = useNavigationType() === 'POP' || (location.state as ClientNavigationState | null)?.restoreFocus === true;
     const restoration = useRef(restoreFocus);
     restoration.current = restoreFocus;
@@ -252,6 +252,8 @@ function useClientController() {
     const cache = useQueryClient();
     const prefKey = interfacePreferenceKey(api?.basePath, user?.Id);
     const [preferences, storePreference] = useInterfacePreferences(prefKey);
+    // Before the first paint, so that the page never starts with the wrong amount of motion.
+    useLayoutEffect(() => setMotionPreference(preferences.motion), [preferences.motion]);
     const previewProvider = usePreviewCapabilities(preferences.previews && !reducedMotion);
     const previewProviderAvailable = previewProvider.data === true;
     const hasPreviews = hasStaticPreviews || previewProviderAvailable;
