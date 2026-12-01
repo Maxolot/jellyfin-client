@@ -155,7 +155,7 @@ function ProblemCard({ extension, plugin }: Readonly<{ extension: Extension; plu
     const { api } = useApi();
     return <SettingCard title='Le plugin ne fonctionne pas' aside={<StatusBadge tone='error'>{plugin.Status || 'Erreur'}</StatusBadge>}
         description={`${extension.packageName} est installé mais Jellyfin ne l’a pas chargé. C’est souvent une version faite pour une autre version de Jellyfin : mettez-le à jour ou réinstallez-le depuis l’administration.`}>
-        {api && <div className='client-settings-actions'><a className='client-settings-button' href={serverAdminUrl('dashboard/plugins')}>
+        {api && <div className='client-settings-actions'><a className='client-settings-button' href={serverAdminUrl('dashboard/plugins')} target='_blank' rel='noopener noreferrer'>
             <SettingsIcon name='external' />Ouvrir les plugins du serveur</a></div>}
     </SettingCard>;
 }

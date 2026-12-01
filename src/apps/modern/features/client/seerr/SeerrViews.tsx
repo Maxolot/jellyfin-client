@@ -16,7 +16,9 @@ import ClientSkeleton from '../ClientSkeleton';
 import DetailSynopsis from '../DetailSynopsis';
 import HeroArtwork from '../HeroArtwork';
 import ClientIcon from '../ClientIcon';
-import { withLocalAvailability, externalIdentity, catalogueItem, providerKey, canRequest, imageUrl, localMatch, mediaLabel, orderedRequestSeasons, requestableSeasons, requestLabel, requestQuotaLabel, requestSeasonNumbersLabel,
+import DetailClose from '../DetailClose';
+import TrailerAction from '../trailers/TrailerAction';
+import { withLocalAvailability, externalIdentity, externalTrailers, catalogueItem, providerKey, canRequest, imageUrl, localMatch, mediaLabel, orderedRequestSeasons, requestableSeasons, requestLabel, requestQuotaLabel, requestSeasonNumbersLabel,
     releaseLabel, type ExternalMedia, type MediaRequest, type MediaType, type Quota, type Results, type SeerrIdentity } from './model';
 import { canRequestSeasons, isRecommendable, useLocalIdentities, useLocalSeasons, useSeerrDetail } from './queries';
 import { useSeerr } from './SeerrContext';
@@ -216,6 +218,9 @@ function RequestForm({ identity, data, initialSeason }: Readonly<{ identity: See
     </section>;
 }
 
+/** A title not yet downloaded only has online trailers, played in the dialog. */
+const noTrailerPlayback = () => undefined;
+
 export function ExternalDetail({ id, row, image }: Readonly<{ id: string; row: (title: string, items: BaseItemDto[]) => React.ReactNode; image: (item: BaseItemDto, backdrop?: boolean) => string }>) {
     const identity = externalIdentity({ Id: id });
     const seerr = useSeerr();
@@ -237,7 +242,7 @@ export function ExternalDetail({ id, row, image }: Readonly<{ id: string; row: (
     }
     const data = detail.data;
     const match = localMatch(data, identity.type, local.data || []);
-    return <><section className='client-hero client-detail client-external-detail'><HeroArtwork source={imageUrl(data.backdropPath, true)} /><div className='client-detail-readability' aria-hidden='true' /><Link className='client-back' to={back} state={backState}><ClientIcon name='back' />Retour</Link><div className='client-hero-copy'><span className='client-eyebrow'>{match ? 'Dans votre bibliothèque' : mediaLabel(data.mediaInfo)}</span><h1>{data.title || data.name}</h1><p className='client-meta'>{[releaseLabel(data.releaseDate || data.firstAirDate), ...(data.genres || []).map(genre => genre.name)].filter(Boolean).join(' · ')}</p><ExternalSource data={data} identity={identity} owned={!!match} /><DetailSynopsis key={identity.id} overview={data.overview} /><div className='client-actions'>{match && <ActionLink variant='primary' state={{ returnTo: location.pathname + location.search, returnState: location.state }} to={`/client?id=${match.Id}`} icon='play'>Voir dans ma bibliothèque</ActionLink>}<AvailabilityAction identity={identity} localItem={match} /><ListAction item={match || catalogueItem(data, identity.type, [])} /><FollowCatalogAction circle item={catalogueItem(data, identity.type, [])} remote={data} /></div><CompactRequest identity={identity} /></div></section><ExternalRecommendations identity={identity} local={local.data || []} row={row} data={data} image={image} /></>;
+    return <><section className='client-hero client-detail client-external-detail'><HeroArtwork source={imageUrl(data.backdropPath, true)} /><div className='client-detail-readability' aria-hidden='true' /><Link className='client-back' to={back} state={backState}><ClientIcon name='back' />Retour</Link><DetailClose /><div className='client-hero-copy'><span className='client-eyebrow'>{match ? 'Dans votre bibliothèque' : mediaLabel(data.mediaInfo)}</span><h1>{data.title || data.name}</h1><p className='client-meta'>{[releaseLabel(data.releaseDate || data.firstAirDate), ...(data.genres || []).map(genre => genre.name)].filter(Boolean).join(' · ')}</p><ExternalSource data={data} identity={identity} owned={!!match} /><DetailSynopsis key={identity.id} overview={data.overview} /><div className='client-actions'><TrailerAction item={{ Id: id, Name: data.title || data.name, Type: identity.type === 'tv' ? 'Series' : 'Movie', LocalTrailerCount: 0, RemoteTrailers: externalTrailers(data) }} backdrop={imageUrl(data.backdropPath, true)} play={noTrailerPlayback} />{match && <ActionLink variant='primary' state={{ returnTo: location.pathname + location.search, returnState: location.state }} to={`/client?id=${match.Id}`} icon='play'>Voir dans ma bibliothèque</ActionLink>}<AvailabilityAction identity={identity} localItem={match} /><ListAction item={match || catalogueItem(data, identity.type, [])} /><FollowCatalogAction circle item={catalogueItem(data, identity.type, [])} remote={data} /></div><CompactRequest identity={identity} /></div></section><ExternalRecommendations identity={identity} local={local.data || []} row={row} data={data} image={image} /></>;
 }
 
 function ExternalSource({ data, identity, owned }: Readonly<{ data: ExternalMedia; identity: SeerrIdentity; owned: boolean }>) {

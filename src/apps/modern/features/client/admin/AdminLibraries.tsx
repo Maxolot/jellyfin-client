@@ -7,7 +7,8 @@ import { useApi } from 'hooks/useApi';
 import { SaveNote, SettingCard, StatusBadge, Toggle } from '../ui/controls';
 import { serverAdminUrl } from '../session/ServerInterfacePage';
 import ConfirmButton from './ConfirmButton';
-import { useScanLibraries, useTrickplayOptions, useVirtualFolders } from './useAdmin';
+import { isRunning, relativeTime, taskResult } from './model';
+import { useScanLibraries, useTasks, useTrickplayOptions, useVirtualFolders } from './useAdmin';
 import './admin.scss';
 
 const KINDS: Record<string, string> = { movies: 'Films', tvshows: 'Séries', music: 'Musique', homevideos: 'Vidéos personnelles', boxsets: 'Collections', books: 'Livres', mixed: 'Mixte', musicvideos: 'Clips' };
@@ -38,6 +39,26 @@ function Library({ folder }: Readonly<{ folder: VirtualFolderInfo }>) {
     </SettingCard>;
 }
 
+/** Where the full scan is: its progress while it runs (Jellyfin's « Scan Media Library » task), its last result otherwise. */
+function LibraryScan({ started }: Readonly<{ started: boolean }>) {
+    const tasks = useTasks();
+    const task = tasks.data?.find(entry => entry.Key === 'RefreshLibrary');
+    if (!task) return started ? <p className='client-save-note' role='status'>Analyse lancée.</p> : null;
+    if (isRunning(task)) {
+        const progress = Math.round(task.CurrentProgressPercentage || 0);
+        return <div className='client-admin-scan' role='status'>
+            <div className='client-admin-stream-head'><strong>Analyse en cours</strong><StatusBadge tone='busy'>{progress} %</StatusBadge></div>
+            <div className='client-admin-progress' role='progressbar' aria-label='Analyse de toutes les bibliothèques' aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><i style={{ width: `${progress}%` }} /></div>
+            <small>Les nouveaux titres apparaissent au fil de l’analyse.</small>
+        </div>;
+    }
+    const result = taskResult(task);
+    const end = task.LastExecutionResult?.EndTimeUtc;
+    return <p className='client-setting-note' role='status'>
+        {started && 'Analyse lancée. '}Dernière analyse complète : {relativeTime(end)}{end ? ` · ${result.label.toLowerCase()}` : ''}.
+    </p>;
+}
+
 /** Administration, libraries: scans and the preview images of each library. */
 export default function AdminLibraries() {
     const { user } = useApi();
@@ -48,9 +69,9 @@ export default function AdminLibraries() {
         <SettingCard title='Toutes les bibliothèques' description='Cherche les nouveaux fichiers et ceux qui ont disparu, puis met les fiches à jour.'>
             <div className='client-settings-actions'>
                 <ConfirmButton danger={false} label='Analyser toutes les bibliothèques' confirm='Confirmer l’analyse complète' busy={scan.isPending} onConfirm={() => scan.mutate(undefined)} />
-                {scan.isSuccess && <p className='client-save-note' role='status'>Analyse lancée.</p>}
-                <a className='client-settings-button' href={serverAdminUrl('dashboard/libraries')}>Ajouter ou modifier des dossiers</a>
+                <a className='client-settings-button' href={serverAdminUrl('dashboard/libraries')} target='_blank' rel='noopener noreferrer'>Ajouter ou modifier des dossiers</a>
             </div>
+            <LibraryScan started={scan.isSuccess} />
         </SettingCard>
         {folders.isError && <p className='client-setting-note is-error' role='alert'>Les bibliothèques n’ont pas pu être lues.</p>}
         {folders.isPending && <p className='client-setting-note'>Chargement…</p>}

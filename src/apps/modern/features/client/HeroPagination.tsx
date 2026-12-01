@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-no-bind -- Each marker selects its own slide. */
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client';
-import useClientMediaQuery from './useClientMediaQuery';
 import React, { type CSSProperties, type MutableRefObject, useEffect, useId, useRef } from 'react';
+import { useReducedMotion } from './motionPreference';
 
 export type MarkerPosition = { head: number; tail: number };
 
@@ -27,7 +27,7 @@ function paintMarker(svg: SVGSVGElement, head: number, tail: number) {
 export default function HeroPagination({ items, index, select, position }: Readonly<{ items: BaseItemDto[]; index: number; select: (index: number) => void; position: MutableRefObject<MarkerPosition | null> }>) {
     const svg = useRef<SVGSVGElement>(null);
     const filter = `client-liquid-${useId().replace(/:/g, '')}`;
-    const reduced = useClientMediaQuery('(prefers-reduced-motion: reduce)');
+    const reduced = useReducedMotion();
     useEffect(() => {
         if (!svg.current) return;
         const element = svg.current;

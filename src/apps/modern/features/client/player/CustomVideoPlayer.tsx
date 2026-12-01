@@ -34,6 +34,7 @@ import { forgetPlayback, useReloadResume } from './reloadResume';
 import { isPlayingOffline } from '../offline/playback';
 import LoadingTitle from './LoadingTitle';
 import { episodeCode, LABELS } from '../labels';
+import { prefersReducedMotion } from '../motionPreference';
 
 type Panel = 'audio' | 'subtitles' | 'chapters' | 'settings' | 'appearance' | 'episodes' | 'technical';
 const SEEK_BURST_MS = 1100;
@@ -81,7 +82,7 @@ export default function CustomVideoPlayer() {
         if (!jumpFeedback.serial) return;
         const direction = jumpFeedback.offset < 0 ? -1 : 1;
         const part = direction < 0 ? 'back' : 'forward';
-        const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const still = prefersReducedMotion();
         if (!still) {
             jumpParts.current[`${part}-icon`]?.animate?.([{ transform: `rotate(${direction * -120}deg) scale(0.8)` }, { transform: 'none' }],
                 { duration: 500, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });

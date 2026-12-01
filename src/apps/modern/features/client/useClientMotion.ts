@@ -1,4 +1,5 @@
 import { type RefObject, useEffect } from 'react';
+import { prefersReducedMotion } from './motionPreference';
 
 const NAV_BAND_START = 90;
 const NAV_BAND_RANGE = 170;
@@ -11,7 +12,7 @@ export default function useClientMotion(surface: RefObject<HTMLDivElement>) {
         let frame = 0;
         let point = { x: 0, y: 0 };
         const move = (event: PointerEvent) => {
-            if (event.pointerType !== 'mouse' || !header.closest('.client-glass') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (event.pointerType !== 'mouse' || !header.closest('.client-glass') || prefersReducedMotion()) return;
             point = { x: event.clientX, y: event.clientY };
             if (frame) return;
             frame = requestAnimationFrame(() => {

@@ -690,7 +690,8 @@ let navDrawerInstance;
 let mainDrawerButton;
 let headerHomeButton;
 let currentDrawerType;
-const documentTitle = APP_NAME;
+// The tab carries the name the administrator gave the Jellyfin server; the app name until it is known.
+let documentTitle = APP_NAME;
 let pageTitleElement;
 let headerBackButton;
 let headerUserButton;
@@ -726,7 +727,8 @@ function setTabs (type, selectedIndex, builder) {
 const fetchServerName = (_apiClient) => {
     _apiClient
         ?.getPublicSystemInfo()
-        .then(() => {
+        .then(info => {
+            documentTitle = info?.ServerName || APP_NAME;
             document.title = documentTitle;
         })
         .catch(err => {
@@ -772,7 +774,8 @@ function setTitle (title) {
         pageTitleElement.innerText = html || '';
     }
 
-    document.title = title || documentTitle;
+    // The client's own pages are titled with the app name: they show the server name instead.
+    document.title = title && title !== APP_NAME ? title : documentTitle;
 }
 
 function setTransparentMenu (transparent) {

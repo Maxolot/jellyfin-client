@@ -176,7 +176,7 @@ export default function AdminOverview() {
         </div>
         <SettingCard title='Réglages avancés (Jellyfin)' description='Les réglages rares restent dans l’administration d’origine de Jellyfin.'>
             <div className='client-admin-links'>
-                {ADVANCED.map(([path, title, hint]) => <a key={path} href={serverAdminUrl(path)}>
+                {ADVANCED.map(([path, title, hint]) => <a key={path} href={serverAdminUrl(path)} target='_blank' rel='noopener noreferrer'>
                     <span><strong>{title}</strong><small>{hint}</small></span><SettingsIcon name='external' />
                 </a>)}
             </div>

@@ -1,7 +1,7 @@
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client';
 import { describe, expect, it } from 'vitest';
 
-import { withLocalAvailability, canRequest, catalogueItem, externalIdentity, imageUrl, mixCatalogue, orderedRequestSeasons, releaseLabel, requestableSeasons, requestQuotaLabel, requestSeasonNumbersLabel } from './model';
+import { withLocalAvailability, canRequest, catalogueItem, externalIdentity, externalTrailers, imageUrl, mixCatalogue, orderedRequestSeasons, releaseLabel, requestableSeasons, requestQuotaLabel, requestSeasonNumbersLabel } from './model';
 
 const local: BaseItemDto[] = [{ Id: 'local-film', Name: 'Même titre', Type: 'Movie', ProviderIds: { Tmdb: '42' } },
     { Id: 'local-series', Name: 'Autre titre', Type: 'Series', ProviderIds: { Tmdb: '42' } }];
@@ -73,5 +73,21 @@ describe('request form labels', () => {
         expect(requestQuotaLabel('movie', 2, true)).toBe('2 films restants dans votre quota');
         expect(requestSeasonNumbersLabel([2])).toBe('Saison 2');
         expect(requestSeasonNumbersLabel([3, 2])).toBe('Saisons 2, 3');
+    });
+});
+
+describe('external trailers', () => {
+    it('keeps YouTube trailers first, then teasers, and nothing else', () => {
+        const media = { id: 1, relatedVideos: [
+            { key: 'teaserAAAAA', site: 'YouTube', type: 'Teaser', name: 'Teaser' },
+            { key: 'clipBBBBBBB', site: 'YouTube', type: 'Clip' },
+            { url: 'https://www.youtube.com/watch?v=trailerCCCC', key: 'trailerCCCC', site: 'YouTube', type: 'Trailer', name: 'Bande-annonce', size: 1080 },
+            { key: 'vimeo', site: 'Vimeo', type: 'Trailer' }
+        ] };
+        expect(externalTrailers(media)).toEqual([
+            { Name: 'Bande-annonce', Url: 'https://www.youtube.com/watch?v=trailerCCCC' },
+            { Name: 'Teaser', Url: 'https://www.youtube.com/watch?v=teaserAAAAA' }
+        ]);
+        expect(externalTrailers({ id: 2 })).toEqual([]);
     });
 });

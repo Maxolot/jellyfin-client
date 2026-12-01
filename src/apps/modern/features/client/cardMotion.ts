@@ -1,10 +1,12 @@
+import { prefersReducedMotion } from './motionPreference';
+
 export const CARD_HOVER_DELAY = 120;
 
 type CardPosition = { node: HTMLElement; left: number; width: number };
 export type CardLayout = CardPosition[];
 
 export function captureCardLayout(strip: HTMLDivElement): CardLayout | undefined {
-    if (typeof HTMLElement.prototype.animate !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (typeof HTMLElement.prototype.animate !== 'function' || prefersReducedMotion()) return undefined;
     const viewport = strip.getBoundingClientRect();
     return Array.from(strip.children).flatMap(node => {
         if (!(node instanceof HTMLElement)) return [];

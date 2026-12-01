@@ -20,6 +20,7 @@ import { isExternal, mediaLabel, type CatalogueItem } from './seerr/model';
 import { episodeLabel, isWatchedCard, progressPercent } from './model';
 import WatchedMarker, { watchedLabel } from './WatchedMarker';
 import { captureCardLayout, animateCardLayout, stopCardLayout, CARD_HOVER_DELAY, type CardLayout } from './cardMotion';
+import { prefersReducedMotion } from './motionPreference';
 
 export type MediaRowKind = 'shared-catalog' | 'upcoming-episodes';
 
@@ -181,7 +182,7 @@ export default function MediaRow({ title, link, items, kind, continuation, showD
         const next = Math.max(0, Math.min(count * copies - 1, index));
         select(next);
         strip.current?.querySelectorAll<HTMLElement>('.client-card')[next]?.focus({ preventScroll: true });
-        strip.current?.children[next]?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest', inline: 'nearest' });
+        strip.current?.children[next]?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'nearest', inline: 'nearest' });
     }
     /** Where the arrows start from: the current card, the last one shown, or nothing chosen yet. */
     function startIndex(direction: 1 | -1) {
@@ -218,7 +219,7 @@ export default function MediaRow({ title, link, items, kind, continuation, showD
     function glide(direction: 1 | -1) {
         const list = strip.current;
         if (!list?.children.length) return;
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reduce = prefersReducedMotion();
         const from = looping ? rebase(list, startIndex(direction), direction) : startIndex(direction);
         const total = count * copies;
         const next = looping ? from + direction : Math.max(0, Math.min(total - 1, from + direction));

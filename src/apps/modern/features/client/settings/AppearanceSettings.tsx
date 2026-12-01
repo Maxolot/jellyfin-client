@@ -2,6 +2,7 @@
 import React from 'react';
 
 import InterfacePreview from '../InterfacePreview';
+import { systemReducesMotion } from '../motionPreference';
 import type { Preferences } from '../interfacePreferences';
 import { PictureChoice, Segmented, SettingCard, Slider, Toggle } from '../ui/controls';
 
@@ -15,6 +16,9 @@ export default function AppearanceSettings({ preferences, savePreference, hasPre
             <PictureChoice label='Style de l’interface' value={preferences.glass} onChange={set('glass')}
                 options={[{ value: true, label: 'Liquid Glass', preview: <InterfacePreview kind='glass' /> }, { value: false, label: 'Classique', preview: <InterfacePreview kind='classic' /> }]} />
             <Toggle label='Couleurs inspirées du média' hint='Les fonds prennent la teinte de l’affiche mise en avant.' checked={preferences.chromatic} onChange={set('chromatic')} />
+            <Segmented label='Animations' value={preferences.motion} onChange={set('motion')}
+                hint={systemReducesMotion() ? 'Cet appareil demande moins d’animations (réglage d’accessibilité du système) : choisissez « Toujours » pour les garder.' : undefined}
+                options={[['system', 'Comme l’appareil'], ['full', 'Toujours'], ['reduced', 'Réduites']]} />
             <Toggle label='Fond immersif au survol' hint='L’image du titre survolé s’étend derrière la page.' checked={preferences.ambient} onChange={set('ambient')} />
         </SettingCard>
         <SettingCard title='Accueil et navigation' scope='browser'>

@@ -3,7 +3,6 @@ import { useEpisodeSpoilers } from '../spoilers';
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client';
 import { getShowApi } from '@jellyfin/sdk/lib/utils/api/show-api';
 import { getUserDataApi } from '@jellyfin/sdk/lib/utils/api/user-data-api';
-import useClientMediaQuery from '../useClientMediaQuery';
 import { useQueryClient } from '@tanstack/react-query';
 import React, { forwardRef, type KeyboardEvent, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
@@ -24,6 +23,7 @@ import type { SearchFilter } from './searchIndex';
 import { spotlightIndexQuery, spotlightResumeQuery, useSpotlightData } from './useSpotlightData';
 import { LABELS } from '../labels';
 import './spotlight.scss';
+import { useReducedMotion } from '../motionPreference';
 
 export type SpotlightHandle = { open: (origin?: Element | null) => void };
 
@@ -63,7 +63,7 @@ function animateOpening(element: HTMLElement, from: DOMRect | null, reducedMotio
 }
 
 function useOpening(reset: () => void, prepare: () => void) {
-    const reducedMotion = useClientMediaQuery('(prefers-reduced-motion: reduce)');
+    const reducedMotion = useReducedMotion();
     const [open, setOpen] = useState(false);
     const [seed, setSeed] = useState(() => Date.now() % 100000);
     const input = useRef<HTMLInputElement>(null);

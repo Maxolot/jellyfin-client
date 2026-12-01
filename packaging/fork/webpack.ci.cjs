@@ -6,5 +6,8 @@ const MinimizerPlugin = require('minimizer-webpack-plugin');
 // so the upstream Babel include rules still match those dependencies.
 config.resolve = { ...config.resolve, symlinks: false };
 config.plugins = config.plugins.filter(plugin => plugin.constructor.name !== 'ForkTsCheckerWebpackPlugin');
-config.optimization.minimizer = [new MinimizerPlugin({ parallel: false })];
+// Released builds keep warnings and errors only: the upstream debug traces cost work on every page and one of them
+// printed the stored session token.
+const quiet = ['log', 'debug', 'info', 'dir', 'group', 'groupCollapsed', 'groupEnd', 'time', 'timeEnd', 'table', 'trace'].map(name => `console.${name}`);
+config.optimization.minimizer = [new MinimizerPlugin({ parallel: false, minimizerOptions: { compress: { pure_funcs: quiet } } })];
 module.exports = config;

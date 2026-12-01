@@ -6,7 +6,6 @@ import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-
 import { getShowApi } from '@jellyfin/sdk/lib/utils/api/show-api';
 import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import { getUserDataApi } from '@jellyfin/sdk/lib/utils/api/user-data-api';
-import useClientMediaQuery from '../features/client/useClientMediaQuery';
 import { useQueryClient } from '@tanstack/react-query';
 import { APP_NAME } from 'constants/branding';
 import React, { type CSSProperties, lazy, memo, Suspense, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -37,6 +36,7 @@ import useClientMotion from '../features/client/useClientMotion';
 import useHeroBackground from '../features/client/useHeroBackground';
 import { artworkUrl, heroArtworkSizes, preloadArtwork } from '../features/client/artwork';
 import ClientIcon from '../features/client/ClientIcon';
+import DetailClose from '../features/client/DetailClose';
 import useArtworkColor from '../features/client/useArtworkColor';
 import PersonalRating from '../features/client/PersonalRating';
 import RatingsOverview from '../features/client/RatingsOverview';
@@ -110,6 +110,7 @@ import { useTonightOptions } from '../features/client/tonight/queries';
 import { canRequest, externalIdentity, imageUrl, isExternal, mediaLabel, mixCatalogue, type CatalogueItem } from '../features/client/seerr/model';
 import { ActionButton, ActionLink, Chip } from '../features/client/ui';
 import { LABELS } from '../features/client/labels';
+import { setMotionPreference, useReducedMotion } from '../features/client/motionPreference';
 
 const SettingsPage = lazy(() => import(/* webpackChunkName: "client-settings" */ '../features/client/settings/SettingsPage'));
 const ProfilePage = lazy(() => import(/* webpackChunkName: "client-profiles" */ '../features/client/profiles/ProfilePage'));
@@ -232,7 +233,7 @@ function useClientController() {
     const hasStaticPreviews = Object.keys(clientPreviews?.[user?.ServerId || ''] || {}).length > 0;
     const [params, setParams] = useSearchParams();
     const location = useLocation();
-    const reducedMotion = useClientMediaQuery('(prefers-reduced-motion: reduce)');
+    const reducedMotion = useReducedMotion();
     const restoreFocus = useNavigationType() === 'POP' || (location.state as ClientNavigationState | null)?.restoreFocus === true;
     const restoration = useRef(restoreFocus);
     restoration.current = restoreFocus;
@@ -252,6 +253,8 @@ function useClientController() {
     const cache = useQueryClient();
     const prefKey = interfacePreferenceKey(api?.basePath, user?.Id);
     const [preferences, storePreference] = useInterfacePreferences(prefKey);
+    // Before the first paint, so that the page never starts with the wrong amount of motion.
+    useLayoutEffect(() => setMotionPreference(preferences.motion), [preferences.motion]);
     const previewProvider = usePreviewCapabilities(preferences.previews && !reducedMotion);
     const previewProviderAvailable = previewProvider.data === true;
     const hasPreviews = hasStaticPreviews || previewProviderAvailable;
@@ -649,6 +652,7 @@ function HeroView({ model }: ViewProps) {
         <PreviewClip item={hero} surface={id ? 'detail' : 'hero'} />
         {id && <div className='client-detail-readability' aria-hidden='true' />}
         {id && <Link className='client-back' to={(location.state as ClientNavigationState | null)?.returnTo || '/client'} state={{ ...(location.state as ClientNavigationState | null)?.returnState, restoreFocus: true }}><ClientIcon name='back' />Retour</Link>}
+        {id && <DetailClose />}
         <HeroCopyView key={hero.Id} model={model} dots={!id && heroItems.length > 1 ? <HeroPagination items={heroItems} index={Math.max(0, heroItems.findIndex(entry => entry.Id === hero.Id))} select={selectHero} position={marker} /> : null} />
         {!id && heroItems.length > 1 && <div className='client-hero-arrows'><button aria-label='Média précédent' onClick={() => advanceHero(-1)}><ClientIcon name='back' /></button><button aria-label='Média suivant' onClick={() => advanceHero(1)}><ClientIcon name='next' /></button></div>}
         {series && <SeasonRail series={hero} seasons={seasons} selected={model.details.selected} episodes={model.details.episodes.data}

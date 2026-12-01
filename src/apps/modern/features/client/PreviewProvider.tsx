@@ -1,4 +1,3 @@
-import useClientMediaQuery from './useClientMediaQuery';
 import React, { createContext, type PropsWithChildren, type RefObject, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { playbackManager } from 'components/playback/playbackmanager';
@@ -8,6 +7,7 @@ import type { ClientPreviewSources } from 'types/webConfig';
 import Events from 'utils/events';
 import { PreviewHandoff } from './previews/handoff';
 import { PreviewPlayback } from './previews/playback';
+import { useReducedMotion } from './motionPreference';
 
 const noSources: ClientPreviewSources = {};
 type Owner = { id: string; priority: number; order: number };
@@ -44,7 +44,7 @@ export default function PreviewProvider({ children, surface, serverAvailable, en
     const config = useWebConfig();
     const { user } = useApi();
     const sources = config.clientPreviews?.[user?.ServerId || ''] || noSources;
-    const reduced = useClientMediaQuery('(prefers-reduced-motion: reduce)');
+    const reduced = useReducedMotion();
     const [hidden, setHidden] = useState(false);
     const [realPlayback, setRealPlayback] = useState(false);
     const [dialogOpen, setDialogOpen] = useState(false);
