@@ -64,6 +64,39 @@ function PlayerEpisodeArt({ source, protect }: Readonly<{ source: string; protec
 function bitRate(value?: number | null) {
     return value !== undefined && value !== null && Number.isFinite(value) ? `${(value / 1000000).toFixed(2)} Mbit/s` : 'Non disponible';
 }
+/** The usual name of a picture size: 4K, 1080p… from the source's width and height. */
+export function resolutionLabel(width?: number | null, height?: number | null) {
+    if (!width || !height) return '';
+    if (width >= 3800 || height >= 2100) return '4K';
+    if (width >= 2500 || height >= 1400) return '1440p';
+    if (width >= 1900 || height >= 1000) return '1080p';
+    if (width >= 1260 || height >= 700) return '720p';
+    return `${height}p`;
+}
+
+/** HDR10, DOVI… or nothing for standard dynamic range. */
+function dynamicRange(range?: string | null, type?: string | null) {
+    if (type && type !== 'SDR' && type !== 'Unknown') return type;
+    return range === 'HDR' ? 'HDR' : '';
+}
+
+const TRANSCODE_REASONS: Record<string, string> = {
+    ContainerNotSupported: 'conteneur non pris en charge', VideoCodecNotSupported: 'codec vidéo non pris en charge',
+    AudioCodecNotSupported: 'codec audio non pris en charge', SubtitleCodecNotSupported: 'sous-titres à incruster',
+    ContainerBitrateExceedsLimit: 'débit au-dessus de la limite', VideoBitrateNotSupported: 'débit vidéo trop élevé',
+    AudioBitrateNotSupported: 'débit audio trop élevé', AudioChannelsNotSupported: 'canaux audio non pris en charge',
+    VideoResolutionNotSupported: 'résolution non prise en charge', VideoRangeTypeNotSupported: 'HDR non pris en charge',
+    VideoLevelNotSupported: 'niveau vidéo non pris en charge', VideoProfileNotSupported: 'profil vidéo non pris en charge',
+    DirectPlayError: 'lecture directe impossible'
+};
+
+function methodLabel(method?: string | null) {
+    if (method === 'DirectPlay') return 'Lecture directe';
+    if (method === 'DirectStream') return 'Flux direct';
+    if (method === 'Transcode') return 'Transcodage';
+    return 'Mode inconnu';
+}
+
 export function PlayerTechnical({ itemId, state }: Readonly<{ itemId: string; state?: PlayerState }>) {
     const { __legacyApiClient__: client } = useApi();
     const [session, setSession] = useState<SessionInfoDto>();
@@ -114,22 +147,46 @@ export function PlayerTechnical({ itemId, state }: Readonly<{ itemId: string; st
     const source = state?.MediaSource;
     const transcode = session?.TranscodingInfo;
     const video = source?.MediaStreams?.find(stream => stream.Type === 'Video');
-    const rows = [
-        ['Méthode', session?.PlayState?.PlayMethod || state?.PlayState?.PlayMethod || 'Non disponible'],
-        ['Image affichée', sample.width ? `${sample.width} × ${sample.height}` : 'Non disponible'],
-        ['Vidéo source', [video?.Codec, video?.VideoRange].filter(Boolean).join(' · ') || 'Non disponible'],
-        ['Conteneur source', source?.Container || 'Non disponible'],
-        ['Débit du média', bitRate(source?.Bitrate)],
-        ['Débit de sortie serveur', bitRate(transcode?.Bitrate)],
-        ['Débit de réception des fragments', bitRate(sample.network)],
-        ['Débit vidéo décodé (1 s)', bitRate(sample.decoded)],
-        ['Tampon disponible', sample.buffer === undefined ? 'Non disponible' : `${sample.buffer.toFixed(1)} s`],
-        ['Images perdues / traitées', sample.dropped === undefined ? 'Non disponible' : `${sample.dropped} / ${sample.total ?? '—'}`],
-        ['Transcodage', transcode ? [transcode.VideoCodec, transcode.AudioCodec, transcode.HardwareAccelerationType].filter(Boolean).join(' · ') : 'Aucun signalé'],
-        ['Raisons du transcodage', transcode?.TranscodeReasons?.join(', ') || 'Aucune signalée'],
-        ['Avancement du transcodage', transcode?.CompletionPercentage == null ? 'Non disponible' : `${transcode.CompletionPercentage.toFixed(1)} %`]
+    const audioIndex = state?.PlayState?.AudioStreamIndex ?? source?.DefaultAudioStreamIndex;
+    const audio = source?.MediaStreams?.find(stream => stream.Type === 'Audio' && stream.Index === audioIndex);
+    const method = session?.PlayState?.PlayMethod || state?.PlayState?.PlayMethod;
+    const groups: [string, [string, string][]][] = [
+        ['Image', [
+            ['Affichée', sample.width ? `${sample.width} × ${sample.height}` : 'Non disponible'],
+            ['Source', [video?.Width && video.Height ? `${video.Width} × ${video.Height}` : '', video?.Codec?.toUpperCase(), video?.VideoRangeType || video?.VideoRange].filter(Boolean).join(' · ') || 'Non disponible'],
+            ['Audio', [audio?.Codec?.toUpperCase(), audio?.ChannelLayout || (audio?.Channels ? `${audio.Channels} canaux` : ''), audio?.Language].filter(Boolean).join(' · ') || 'Non disponible'],
+            ['Conteneur', source?.Container?.toUpperCase() || 'Non disponible']
+        ]],
+        ['Débits', [
+            ['Du média', bitRate(source?.Bitrate)],
+            ['Envoyé par le serveur', bitRate(transcode?.Bitrate)],
+            ['Reçu (5 s)', bitRate(sample.network)],
+            ['Vidéo décodée (1 s)', bitRate(sample.decoded)]
+        ]],
+        ['Lecture', [
+            ['Tampon', sample.buffer === undefined ? 'Non disponible' : `${sample.buffer.toFixed(1)} s`],
+            ['Images perdues', sample.dropped === undefined ? 'Non disponible' : `${sample.dropped} sur ${sample.total ?? '—'}`]
+        ]],
+        ...(transcode ? [['Transcodage', [
+            ['Vers', [transcode.VideoCodec, transcode.AudioCodec].filter(Boolean).join(' · ').toUpperCase() || 'Non disponible'],
+            ['Accélération', transcode.HardwareAccelerationType && transcode.HardwareAccelerationType !== 'none' ? transcode.HardwareAccelerationType.toUpperCase() : 'Aucune (processeur)'],
+            ['Raisons', transcode.TranscodeReasons?.map(reason => TRANSCODE_REASONS[reason] || reason).join(', ') || 'Aucune signalée'],
+            ['Avancement', transcode.CompletionPercentage == null ? 'Non disponible' : `${transcode.CompletionPercentage.toFixed(1)} %`]
+        ]] as [string, [string, string][]]] : [])
     ];
-    return <div className='client-player-technical'><dl>{rows.map(([name, value]) => <React.Fragment key={name}><dt>{name}</dt><dd>{value}</dd></React.Fragment>)}</dl><p className='client-player-hint'>Le média et le serveur annoncent leur débit. Réception sur les fragments des cinq dernières secondes et décodage sur une seconde : mesures disponibles selon le navigateur.</p></div>;
+    const quality = [resolutionLabel(video?.Width, video?.Height), dynamicRange(video?.VideoRange, video?.VideoRangeType),
+        video?.Codec?.toUpperCase(), audio?.ChannelLayout].filter(Boolean) as string[];
+    return <div className='client-player-technical'>
+        <p className='client-player-quality'>
+            {quality.map(entry => <span key={entry}>{entry}</span>)}
+            <strong data-method={method || 'unknown'}>{methodLabel(method)}</strong>
+        </p>
+        {groups.map(([title, rows]) => <section key={title}>
+            <h3>{title}</h3>
+            <dl>{rows.map(([name, value]) => <React.Fragment key={name}><dt>{name}</dt><dd>{value}</dd></React.Fragment>)}</dl>
+        </section>)}
+        <p className='client-player-hint'>Le média et le serveur annoncent leur débit. Réception sur les fragments des cinq dernières secondes et décodage sur une seconde : mesures disponibles selon le navigateur.</p>
+    </div>;
 }
 
 /* eslint-enable react/jsx-no-bind */

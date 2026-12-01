@@ -85,8 +85,73 @@
 }
 
 .client-player-panel:has(.client-player-episodes) { width: min(650px, calc(100vw - 2em)); }
+.client-player-panel:has(.client-player-technical) { width: min(560px, calc(100vw - 2em)); }
 
-.client-player-technical dl,
+// Informations techniques : la qualité regardée d'abord, puis les mesures par groupes.
+.client-player-technical {
+    display: grid;
+    gap: var(--client-space-16);
+
+    h3 {
+        margin: 0 0 var(--client-space-8);
+        color: var(--client-ink-subtle);
+        font-size: var(--client-text-12);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    dl {
+        display: grid;
+        grid-template-columns: 11em minmax(0, 1fr);
+        gap: var(--client-space-8) var(--client-space-16);
+        margin: 0;
+        font-size: var(--client-text-14);
+    }
+
+    dt { color: var(--client-ink-muted); }
+
+    > .client-player-hint {
+        margin: 0;
+        color: var(--client-ink-subtle);
+        font-size: var(--client-text-12);
+        line-height: 1.5;
+    }
+
+    dd {
+        margin: 0;
+        color: var(--client-ink);
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+}
+
+.client-player-quality {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--client-space-8);
+    margin: 0;
+
+    > span,
+    > strong {
+        padding: var(--client-space-4) var(--client-space-12);
+        border-radius: var(--client-radius-pill);
+        background: var(--client-surface-highlight);
+        font-size: var(--client-text-16);
+        font-weight: 700;
+    }
+
+    > strong {
+        background: var(--client-action-primary);
+        color: var(--client-on-action-primary);
+    }
+
+    > strong[data-method='Transcode'] {
+        background: var(--client-warning-surface);
+        color: var(--client-warning-ink);
+    }
+}
+
 .client-player-scrub-preview > small {
     display: block;
     max-width: 200px;
