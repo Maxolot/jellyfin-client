@@ -47,6 +47,8 @@ export type ExternalMedia = {
     seasons?: { id: number; seasonNumber: number; name: string; episodeCount?: number; airDate?: string; posterPath?: string }[];
     externalIds?: { tvdbId?: number; imdbId?: string };
     mediaInfo?: MediaInfo;
+    /** TMDb videos of the title: trailers, teasers… mostly on YouTube. */
+    relatedVideos?: { url?: string; key?: string; name?: string; type?: string; site?: string; size?: number }[];
 };
 export type SeerrIdentity = { id: number; type: MediaType };
 export type CatalogueItem = BaseItemDto & { Seerr?: ExternalMedia & { mediaType: MediaType } };
@@ -172,4 +174,13 @@ export function requestQuotaLabel(type: MediaType, remaining: number, limited: b
 
 export function requestSeasonNumbersLabel(numbers: number[]) {
     return `${numbers.length === 1 ? 'Saison' : 'Saisons'} ${numbers.slice().sort((a, b) => a - b).join(', ')}`;
+}
+
+/** Its trailers for the trailer button, as Jellyfin's remote trailers: official trailers first, then teasers. */
+export function externalTrailers(media: ExternalMedia) {
+    const rank = (type?: string) => ['Trailer', 'Teaser'].indexOf(type || '');
+    return (media.relatedVideos || [])
+        .filter(video => video.site === 'YouTube' && rank(video.type) >= 0 && (video.url || video.key))
+        .sort((a, b) => rank(a.type) - rank(b.type) || (b.size || 0) - (a.size || 0))
+        .map(video => ({ Name: video.name, Url: video.url || `https://www.youtube.com/watch?v=${video.key}` }));
 }
